@@ -34,11 +34,17 @@ through the state embedding of `SepAlg.Embedding`.
 
 ## Comparison with Iris
 
-Iris builds separation logics from user-supplied resource algebras (cameras) and proves their
-axioms per application. Here the resource algebra is derived from the state type itself, and
-the logic is derived from the resource algebra by convolution. The price is expressiveness:
-there is no step-indexing, no higher-order ghost state and no invariants, and programs are
-total functions. Those would sit on top of this core rather than inside it.
+Iris builds separation logics from user-supplied resource algebras (cameras), inside one
+step-indexed logic of its own, worked in through its proof mode. Here the resource algebra is
+derived from the state type itself, and the logic from the resource algebra by convolution, into
+any quantale of truth values (`Prop` for `Assertion`). The result is an assertion language on its
+own: entailment is the order of a complete lattice, so proofs are ordinary Lean, and through
+`SepAlg.Embedding` the assertions serve any logic whose pre- and postconditions are sets of
+states, the triples below among them. What Iris does inside its assertions, a program logic does
+here (`rg-algebra`, `sep-rg`: interference by rely and guarantee, recursion by fixpoints of
+commands, auxiliary state by data refinement). There is no step-indexing, so an invariant that a
+specification must define in terms of itself is out of reach. Programs in this file are total
+functions. The comparison is set out in `Iris.md` of the `sep-rg-showcase` repository.
 
 ## Main definitions
 
