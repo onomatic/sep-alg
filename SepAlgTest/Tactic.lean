@@ -80,6 +80,22 @@ example {H : Type} [HeytingAlgebra H] (a b c : H) (h : b ≤ c) : b ≤ a ⇨ (c
   ac_cancel
   exact h
 
+/-- `res_mp` for Heyting implication: modus ponens in context. -/
+example {H : Type} [HeytingAlgebra H] (a b c d : H) (h : b ⊓ c ≤ d) : c ⊓ (a ⇨ b) ⊓ a ≤ d := by
+  res_mp
+  exact h
+
+/-- What the premise needs and the rest does not give is left as a goal. -/
+example {H : Type} [HeytingAlgebra H] (a b c : H) (h : c ≤ a) : c ⊓ (a ⇨ b) ≤ b := by
+  res_mp
+  -- `c ≤ a ⊓ (b ⇨ b)`
+  exact le_inf h (by simp)
+
+/-- `res_mp` for the residual of a quantale, here the magic wand. -/
+example (h : B * C ≤ D) : C * (A -∗ B) * A ≤ D := by
+  res_mp
+  exact h
+
 /-- Resources are not duplicated: `sep_solve` does not close `A ∗ B ⊢ A ∗ A ∗ B`. -/
 example : A * B ≤ A * B := by
   fail_if_success (have : A * B ≤ A * A * B := by sep_solve)

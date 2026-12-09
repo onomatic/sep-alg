@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Order.Lattice
+import SepAlg.Named
 
 /-!
 # Cancellation for monotone operators
@@ -75,14 +76,19 @@ namespace Cancel
 
 open Lean Meta Elab Tactic
 
-/-- Whether `e` is `op x y`. -/
-def isOpApp (op e : Expr) : Bool :=
-  e.isApp && e.appFn!.isApp && e.appFn!.appFn! == op
+/-- Whether `e` is `op x y`, up to the instances `op` is built from: a product rewritten by a
+Mathlib lemma (`Finset.prod_insert`, say) reaches `*` through another path of instances. -/
+def isOpApp (op e : Expr) : MetaM Bool := do
+  unless e.isApp && e.appFn!.isApp do return false
+  let f := e.appFn!.appFn!
+  if f == op then return true
+  unless f.getAppFn == op.getAppFn do return false
+  withNewMCtxDepth <| withReducibleAndInstances <| isDefEq f op
 
 /-- The factors of `e` with respect to `op`. -/
 partial def factors (op e : Expr) : MetaM (Array Expr) := do
   let e ← instantiateMVars e
-  if isOpApp op e then
+  if ← isOpApp op e then
     return (← factors op e.appFn!.appArg!) ++ (← factors op e.appArg!)
   else
     return #[e]
@@ -121,14 +127,15 @@ def proveAC (eq : Expr) : TacticM Expr := withNewMCtxDepth do
   unless gs.isEmpty do throwError "ac_cancel: could not rearrange{indentExpr eq}"
   instantiateMVars m
 
-/-- Find and remove the first unused factor among `fs` that unifies with `p`. -/
-def takeMatch (p : Expr) (fs : Array Expr) (used : Array Bool) :
+/-- Find and remove the first unused factor among `fs` that unifies with `p`. With `byName`, a
+named pattern `x ∷ q` matches only a factor named `x` (`Named.matchNamed`). -/
+def takeMatch (p : Expr) (fs : Array Expr) (used : Array Bool) (byName := true) :
     MetaM (Option (Expr × Array Bool)) := do
   for i in [0:fs.size] do
     if !used[i]! then
       -- a failed unification may still have assigned metavariables: undo it
       let s ← saveState
-      if ← isDefEq p fs[i]! then
+      if ← (if byName then Named.matchNamed p fs[i]! else isDefEq p fs[i]!) then
         return some (fs[i]!, used.set! i true)
       s.restore
   return none
@@ -140,7 +147,7 @@ def matchPair (a b : Expr) (ls rs : Array Expr) (usedL usedR : Array Bool) :
   for i in [0:ls.size] do
     if !usedL[i]! then
       let s ← saveState
-      if ← isDefEq a ls[i]! then
+      if ← Named.matchNamed a ls[i]! then
         if let some (r, usedR') ← takeMatch b rs usedR then
           return some (ls[i]!, r, usedL.set! i true, usedR')
       s.restore
@@ -225,7 +232,7 @@ def run (hints : Array Syntax) : TacticM Unit := do
     let mut sideGoals : List MVarId := []
     if hints.isEmpty then
       for i in [0:ls.size] do
-        if let some (r, usedR') ← withReducible (takeMatch ls[i]! rs usedR) then
+        if let some (r, usedR') ← withReducible (takeMatch ls[i]! rs usedR (byName := false)) then
           usedR := usedR'
           usedL := usedL.set! i true
           pairs := pairs.push (ls[i]!, r, ← mkAppM ``le_refl #[ls[i]!])
@@ -286,6 +293,51 @@ syntax (name := acCancel) "ac_cancel" (" [" term,* "]")? : tactic
 elab_rules : tactic
   | `(tactic| ac_cancel) => run #[]
   | `(tactic| ac_cancel [$hs,*]) => run (hs.getElems.map (·.raw))
+
+/-! ### Naming the factors -/
+
+/-- The factors of `e` named in order by `names` (`none` leaves one unnamed), the shape of `e`
+kept, so that the result is `e` by definition. -/
+partial def nameLeaves (op e : Expr) : StateT (List (Option String)) MetaM Expr := do
+  if ← isOpApp op e then
+    let l ← nameLeaves op e.appFn!.appArg!
+    let r ← nameLeaves op e.appArg!
+    return mkApp2 e.appFn!.appFn! l r
+  match ← get with
+  | [] => return e
+  | n :: ns =>
+    set ns
+    match n with
+    | some n => mkAppM ``named #[mkStrLit n, Named.strip e]
+    | none => return e
+
+/-- `name_factors x y _ z` names the factors on the left of `_ ≤ _`, in order: `x ∷ A * y ∷ B`.
+`_` leaves a factor as it is, and factors beyond the names given are left unnamed. Naming changes
+nothing proved; a factor already named is renamed. -/
+syntax (name := nameFactors) "name_factors" (ppSpace colGt binderIdent)+ : tactic
+
+elab_rules : tactic
+  | `(tactic| name_factors $ns*) => withMainContext do
+    let g ← getMainGoal
+    let tgt ← instantiateMVars (← g.getType)
+    let some (α, lhs, rhs) := tgt.le? | throwError "name_factors: goal is not of the form `_ ≤ _`"
+    let names := ns.toList.map fun (n : TSyntax ``binderIdent) => match n with
+      | `(binderIdent| $x:ident) => some (toString x.getId)
+      | _ => none
+    let lhs' ← match ← monoOpOf? α lhs with
+      | some op =>
+        let count := (← factors op lhs).size
+        if names.length > count then
+          throwError "name_factors: {names.length} names for {count} factors"
+        pure (← (nameLeaves op lhs).run names).1
+      | none =>
+        -- one factor
+        match names with
+        | [some n] => mkAppM ``named #[mkStrLit n, Named.strip lhs]
+        | [none] => pure lhs
+        | _ => throwError "name_factors: {names.length} names for one factor"
+    let tgt' ← mkAppM ``LE.le #[lhs', rhs]
+    replaceMainGoal [← g.replaceTargetDefEq tgt']
 
 end Cancel
 

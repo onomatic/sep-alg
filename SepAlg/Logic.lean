@@ -116,6 +116,8 @@ instance (priority := high) : Std.LawfulIdentity (α := Assertion ρ) (· * ·) 
 /-- Wand introduction and elimination, as one adjunction. -/
 theorem wand_iff : P * Q ≤ R ↔ Q ≤ (P -∗ R) := bres_galois
 
+theorem le_wand_iff : Q ≤ (P -∗ R) ↔ P * Q ≤ R := wand_iff.symm
+
 theorem wand_intro (h : P * Q ≤ R) : Q ≤ (P -∗ R) := wand_iff.mp h
 
 theorem wand_elim : P * (P -∗ Q) ≤ Q := bres_canc1
@@ -145,6 +147,14 @@ theorem pureA_sep_le (φ : Prop) (P : Assertion ρ) : ⌜φ⌝ * P ≤ P :=
 
 theorem pureA_sep_of {φ : Prop} (h : φ) (P : Assertion ρ) : ⌜φ⌝ * P = P := by
   rw [show (⌜φ⌝ : Assertion ρ) = ⌜True⌝ by rw [eq_true h], pureA_true, emp_sep]
+
+theorem or_sep (P Q R : Assertion ρ) : (P ⊔ Q) * R = P * R ⊔ Q * R := sup_distr
+
+/-- A pure assertion is an existential over proofs of `φ`, of `emp`. So it moves out of a
+separating conjunction as any existential does, and `φ` into the Lean context (`sep_pull`). -/
+theorem pureA_eq_iSup (φ : Prop) : (⌜φ⌝ : Assertion ρ) = ⨆ (_ : φ), emp := by
+  ext r
+  simp only [pureA_apply, ConvolutionAlgebra.iSup_apply, iSup_Prop_eq, emp_apply, exists_prop]
 
 end Connectives
 

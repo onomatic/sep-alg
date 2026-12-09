@@ -12,6 +12,7 @@ import SepAlg.Properties
 import SepAlg.Logic
 import SepAlg.LensLogic
 import SepAlg.Prism
+import SepAlg.Named
 import SepAlg.Cancel
 import SepAlg.Wand
 import SepAlg.Tactic

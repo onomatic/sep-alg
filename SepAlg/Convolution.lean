@@ -1,6 +1,7 @@
 import SepAlg.PartialMonoid
 import SepAlg.Quantale
 import SepAlg.QuantaleInstances
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Convolution algebras
@@ -22,7 +23,9 @@ For `f g : α → Q`, the convolution `conv f g` is
   gives a quantale `ConvolutionAlgebra α Q`.
 * Units: over a partial monoid, `ConvolutionAlgebra α Q` is a monoid with unit
   `δ x = ⨆ (_ : x ∈ E), 1`.
-* Commutativity: over a commutative partial semigroup, convolution is commutative.
+* Commutativity: over a commutative partial semigroup, convolution is commutative. With a
+  unit, a commutative monoid, ordered over a quantale (`IsOrderedMonoid`), so finite
+  separating conjunctions are `Finset.prod`, with Mathlib's lemmas for them.
 * `Assertion α := ConvolutionAlgebra α Prop`, where the product is separating conjunction
   (`Assertion.mul_apply`).
 -/
@@ -237,6 +240,12 @@ end Comm
 instance [partial_monoid α] [commutative_partial_semigroup α] [CommMonoid Q] [CompleteLattice Q]
     [IsProtoQuantale Q] : CommMonoid (ConvolutionAlgebra α Q) where
   mul_comm := conv_comm
+
+/-- Over a quantale, an ordered commutative monoid: Mathlib's lemmas for ordered monoids apply,
+among them monotonicity of finite products (`Finset.prod_le_prod'`, used by `gcongr`). -/
+instance [partial_monoid α] [commutative_partial_semigroup α] [CommMonoid Q] [CompleteLattice Q]
+    [IsQuantale Q] : IsOrderedMonoid (ConvolutionAlgebra α Q) :=
+  IsOrderedMonoid.of_mulLeftMono
 
 end ConvolutionAlgebra
 

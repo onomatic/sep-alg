@@ -6,6 +6,8 @@ import SepAlgTest.TwoFields
 import SepAlgTest.Tactic
 import SepAlgTest.Ghost
 import SepAlgTest.Imprecise
+import SepAlgTest.Auto
+import SepAlgTest.Named
 
 /-!
 # What the library rests on

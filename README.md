@@ -8,7 +8,7 @@ nothing else from the user.
 
 | Library | What it holds |
 | --- | --- |
-| `SepAlg` | Separation algebras, quantales and convolution; resources as closed sets of functions and of relations; one points-to for lenses, prisms and any setter; conditional ownership through prisms; septraction; liberation of one step; the `sep_solve` and `sep_cancel` tactics, and the connectives' monotonicity registered for Mathlib's `gcongr` and `grw` |
+| `SepAlg` | Separation algebras, quantales and convolution; resources as closed sets of functions and of relations; one points-to for lenses, prisms and any setter; conditional ownership through prisms; septraction; liberation of one step; the tactics `sep_cancel`, `sep_wand` and `sep_solve`, `sep_pull` (existentials, disjunctions and pure facts into Lean), `sep_mp` (using a wand among the resources; generically `res_mp`, modus ponens for any residual); named factors `x ∷ A`, given by `sep_name`, so that `sep_mp h using [a, b] as q` refers to resources by name, with no separate proof mode and the search `sep_auto`; assertions as an ordered commutative monoid, so big separating conjunctions are `Finset.prod`; and the connectives' monotonicity registered for Mathlib's `gcongr` and `grw` |
 | `SepAlgTest` | Examples and regression tests |
 
 ## Building
