@@ -8,7 +8,7 @@ nothing else from the user.
 
 | Library | What it holds |
 | --- | --- |
-| `SepAlg` | Separation algebras, quantales and convolution; resources as closed sets of functions and of relations; one points-to for lenses, prisms and any setter; conditional ownership through prisms; septraction; liberation of one step; the `sep_solve` and `sep_cancel` tactics |
+| `SepAlg` | Separation algebras, quantales and convolution; resources as closed sets of functions and of relations; one points-to for lenses, prisms and any setter; conditional ownership through prisms; septraction; liberation of one step; the `sep_solve` and `sep_cancel` tactics, and the connectives' monotonicity registered for Mathlib's `gcongr` and `grw` |
 | `SepAlgTest` | Examples and regression tests |
 
 ## Building

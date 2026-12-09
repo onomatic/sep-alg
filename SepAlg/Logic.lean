@@ -106,12 +106,12 @@ instance (priority := high) : Std.LawfulIdentity (α := Assertion ρ) (· * ·) 
   left_id := emp_sep
   right_id := sep_emp
 
-theorem sep_mono (h₁ : P ≤ P') (h₂ : Q ≤ Q') : P * Q ≤ P' * Q' :=
+@[gcongr] theorem sep_mono (h₁ : P ≤ P') (h₂ : Q ≤ Q') : P * Q ≤ P' * Q' :=
   (mult_isor h₁).trans (mult_isol h₂)
 
-theorem sep_mono_left (h : P ≤ P') : P * Q ≤ P' * Q := mult_isor h
+@[gcongr] theorem sep_mono_left (h : P ≤ P') : P * Q ≤ P' * Q := mult_isor h
 
-theorem sep_mono_right (h : Q ≤ Q') : P * Q ≤ P * Q' := mult_isol h
+@[gcongr] theorem sep_mono_right (h : Q ≤ Q') : P * Q ≤ P * Q' := mult_isol h
 
 /-- Wand introduction and elimination, as one adjunction. -/
 theorem wand_iff : P * Q ≤ R ↔ Q ≤ (P -∗ R) := bres_galois
@@ -312,7 +312,7 @@ theorem triple_wp : Triple (wp c Q) c Q := by
 theorem triple_iff_le_wp : Triple P c Q ↔ P ≤ wp c Q :=
   ⟨fun h => le_sSup h, fun h => Triple.conseq h le_rfl triple_wp⟩
 
-theorem wp_mono (h : Q ≤ R) : wp c Q ≤ wp c R :=
+@[gcongr] theorem wp_mono (h : Q ≤ R) : wp c Q ≤ wp c R :=
   triple_iff_le_wp.mp (Triple.conseq le_rfl h triple_wp)
 
 /-- The wand form, stated with weakest preconditions. -/

@@ -189,14 +189,14 @@ theorem inf_fres : y * x = sInf {z | y ≤ z ⟜ x} :=
   le_antisymm (le_sInf fun _ hz => fres_galois.mpr hz) (sInf_le fres_canc2)
 
 omit [IsProtoNearQuantale α] in
-theorem bres_iso (h : x ≤ y) : z ⊸ x ≤ z ⊸ y :=
+@[gcongr] theorem bres_iso (h : x ≤ y) : z ⊸ x ≤ z ⊸ y :=
   sSup_le_sSup fun _ (hw : z * _ ≤ x) => (hw.trans h : z * _ ≤ y)
 
-theorem bres_anti (h : x ≤ y) : y ⊸ z ≤ x ⊸ z :=
+@[gcongr] theorem bres_anti (h : x ≤ y) : y ⊸ z ≤ x ⊸ z :=
   sSup_le_sSup fun _ (hw : y * _ ≤ z) => ((mult_isor h).trans hw : x * _ ≤ z)
 
 omit [IsProtoNearQuantale α] in
-theorem fres_iso (h : x ≤ y) : x ⟜ z ≤ y ⟜ z :=
+@[gcongr] theorem fres_iso (h : x ≤ y) : x ⟜ z ≤ y ⟜ z :=
   sSup_le_sSup fun _ (hw : _ * z ≤ x) => (hw.trans h : _ * z ≤ y)
 
 omit [IsProtoNearQuantale α] in
@@ -248,7 +248,7 @@ theorem mult_isol (h : x ≤ y) : z * x ≤ z * y := by
 theorem Inf_subdistl (x : α) (s : Set α) : x * sInf s ≤ ⨅ y ∈ s, x * y :=
   le_iInf₂ fun _ hy => mult_isol (sInf_le hy)
 
-theorem fres_anti (h : x ≤ y) : z ⟜ y ≤ z ⟜ x :=
+@[gcongr] theorem fres_anti (h : x ≤ y) : z ⟜ y ≤ z ⟜ x :=
   sSup_le_sSup fun _ (hw : _ * y ≤ z) => ((mult_isol h).trans hw : _ * x ≤ z)
 
 end ProtoPre

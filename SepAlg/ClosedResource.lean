@@ -52,7 +52,7 @@ theorem mem_polar {b : M} : b ∈ R.polar S ↔ ∀ a ∈ S, R.rel a b :=
 theorem subset_polar_comm : S ⊆ R.polar T ↔ T ⊆ R.polar S :=
   ⟨fun h _ hb _ ha => R.symm (h ha hb), fun h _ ha _ hb => R.symm (h hb ha)⟩
 
-theorem polar_anti (h : S ⊆ T) : R.polar T ⊆ R.polar S := upperPolar_anti R.rel h
+@[gcongr] theorem polar_anti (h : S ⊆ T) : R.polar T ⊆ R.polar S := upperPolar_anti R.rel h
 
 theorem subset_polar_polar (S : Set M) : S ⊆ R.polar (R.polar S) :=
   subset_polar_comm.mp subset_rfl

@@ -91,9 +91,10 @@ theorem sept_le_iff : (P -⊛ X) ≤ R ↔ X ≤ (P ❀∗ R) := by
 instance Residuated.coimp : Residuated (α := ConvolutionAlgebra α Q) coimp sept :=
   ⟨sept_le_iff.symm⟩
 
-theorem sept_mono_right (h : X ≤ R) : (P -⊛ X) ≤ (P -⊛ R) := fun _ =>
+@[gcongr] theorem sept_mono_right (h : X ≤ R) : (P -⊛ X) ≤ (P -⊛ R) := fun _ =>
   iSup₂_mono fun _ _ => mult_isol (h _)
 
+@[gcongr]
 theorem sept_mono_left {P P' : ConvolutionAlgebra α Q} (h : P ≤ P') : (P -⊛ X) ≤ (P' -⊛ X) :=
   fun _ => iSup₂_mono fun _ _ => mult_isor (h _)
 

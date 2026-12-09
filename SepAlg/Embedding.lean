@@ -88,7 +88,7 @@ theorem embed_gc : GaloisConnection (embed : Assertion ρ → Set α) pull := by
   · rintro h a ⟨r, hr, ha⟩
     exact h r hr ha
 
-theorem embed_mono : Monotone (embed : Assertion ρ → Set α) := embed_gc.monotone_l
+@[gcongr] theorem embed_mono : Monotone (embed : Assertion ρ → Set α) := embed_gc.monotone_l
 
 theorem embed_sSup (S : Set (Assertion ρ)) :
     (embed (sSup S) : Set α) = ⋃ P ∈ S, embed P := by
