@@ -30,8 +30,9 @@ In separation logic it is available as `sep_cancel` (`SepAlg.Tactic`).
 
 Operators are recognised through the class `MonoOp`, with instances for `*` (ordered
 multiplication, including separating conjunction on assertions), `+`, `⊔` and `⊓`. When a
-side runs out of factors, the operator's unit is used if it has one (`Std.LawfulIdentity`).
-With no operator on either side, each side is one factor, and the pair is matched as any.
+side runs out of factors, the operator's unit is used if it has one (`Std.LawfulIdentity`;
+`⊥` for `⊔` and `⊤` for `⊓` are registered here). With no operator on either side, each side
+is one factor, and the pair is matched as any.
 
 The design follows the `sep_cancel` and `sep_solve` tactics of the Isabelle/HOL
 separation-algebra library, generalised from separating conjunction to monotone operators.
@@ -60,6 +61,16 @@ instance MonoOp.sup {α : Type*} [SemilatticeSup α] : MonoOp (α := α) (· ⊔
 
 instance MonoOp.inf {α : Type*} [SemilatticeInf α] : MonoOp (α := α) (· ⊓ ·) :=
   ⟨inf_le_inf⟩
+
+/-- `⊥` is the unit of `⊔`: what `ac_cancel` leaves on a side whose disjuncts all cancel. -/
+instance {α : Type*} [SemilatticeSup α] [OrderBot α] : Std.LawfulIdentity (α := α) (· ⊔ ·) ⊥ where
+  left_id := bot_sup_eq
+  right_id := sup_bot_eq
+
+/-- `⊤` is the unit of `⊓`: what `ac_cancel` leaves on a side whose conjuncts all cancel. -/
+instance {α : Type*} [SemilatticeInf α] [OrderTop α] : Std.LawfulIdentity (α := α) (· ⊓ ·) ⊤ where
+  left_id := top_inf_eq
+  right_id := inf_top_eq
 
 theorem cancel_aux {α : Type*} [Preorder α] {op : α → α → α} [MonoOp op]
     {L R CL CR L' R' : α} (hl : L = op CL L') (hr : R = op CR R') (hc : CL ≤ CR)

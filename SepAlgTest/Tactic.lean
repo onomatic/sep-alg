@@ -91,6 +91,15 @@ example {H : Type} [HeytingAlgebra H] (a b c : H) (h : c ≤ a) : c ⊓ (a ⇨ b
   -- `c ≤ a ⊓ (b ⇨ b)`
   exact le_inf h (by simp)
 
+/-- A side whose conjuncts all cancel is left with `⊤`, the unit of `⊓`. -/
+example {H : Type} [HeytingAlgebra H] (a b : H) : a ⊓ b ≤ b := by
+  ac_cancel
+  -- `a ≤ ⊤`
+  exact le_top
+
+/-- With units, `sep_auto` works in any Heyting algebra: modus ponens and a frame. -/
+example {H : Type} [HeytingAlgebra H] (a b c : H) : a ⊓ c ⊓ (a ⇨ b) ≤ b ⊓ c := by sep_auto
+
 /-- `res_mp` for the residual of a quantale, here the magic wand. -/
 example (h : B * C ≤ D) : C * (A -∗ B) * A ≤ D := by
   res_mp

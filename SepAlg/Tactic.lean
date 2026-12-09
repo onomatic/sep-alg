@@ -100,12 +100,15 @@ chosen, their witnesses by unification. It closes the goal or fails, leaving it 
 
 Every rule is a lattice or quantale law: `le_inf_iff`, `le_iInf_iff`, `iSup_le_iff`,
 `sup_le_iff`, `le_iSup_of_le`, `le_sup_of_le_left`, the distribution of `∗` over joins, the
-monotonicity of `∗`, and the residuation `le_wand_iff`. -/
+monotonicity of `∗`, and the residuations `le_wand_iff` and `le_himp_iff`. So it works in any
+lattice whose operators the tactics know (`MonoOp`, `Residuated`), such as the commands of a
+rely-guarantee algebra under `∥`, `⋒` and `⊓`, except that joins on the left are distributed
+only over `∗`. -/
 macro "sep_auto" : tactic => `(tactic|
   aesop (config := { useDefaultSimpSet := false, terminal := true }) (rule_sets := [-default])
     (add norm simp [pureA_eq_iSup, iSup_distr, iSup_distl, sup_distr, sup_distl, emp_sep,
       sep_emp, mult_botl, mult_botr, iSup_le_iff, sup_le_iff, le_inf_iff, le_iInf_iff, bot_le,
-      le_top, le_wand_iff])
+      le_top, le_wand_iff, le_himp_iff])
     (add unsafe 90% (by sep_mp))
     (add unsafe 80% (by ac_cancel))
     (add unsafe 70% apply le_iSup_of_le)
